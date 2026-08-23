@@ -1,4 +1,4 @@
-# DSH 小鲸鱼余额挂件（DSH Whale Balance Widget）
+<img width="816" height="816" alt="SnowShot_2026-08-23_10-56-42" src="https://github.com/user-attachments/assets/55c4e15b-4814-4cd7-bf34-aedc1d004b54" /># DSH 小鲸鱼余额挂件（DSH Whale Balance Widget）
 
 > **DeepSeek Harness EAC 桌面端适配版**
 >
