@@ -96,7 +96,7 @@ https://github.com/liangbai250/DSH-Whale-Balance-Widget
 1. 使用 dsh plugin --profile web add github:liangbai250/DSH-Whale-Balance-Widget 安装。
 2. 如果 GitHub shorthand 不支持，改用仓库 URL 安装。
 3. 安装前检查 package.json、cordis.patch.yml、client.js、lib/index.js、assets 和依赖。
-4. 安装完成后重启 EAC Web 服务；如有提示则重启 EAC 桌面端。
+4. 安装完成后提示我重启 EAC 桌面端。
 5. 在插件设置中确认“小鲸鱼余额挂件”、DeepSeek、Sub2API 和“测试连接”出现。
 6. 不要启动替代服务器，不要手工修改 EAC profile patch。
 7. 不要读取、回显或保存用户的 API 密钥、Cookie、密码、session 或本地配置。
