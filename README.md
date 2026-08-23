@@ -98,7 +98,7 @@ https://github.com/liangbai250/DSH-Whale-Balance-Widget
    dsh plugin --profile <实际profile> add dsh-whale-widget@github:liangbai250/DSH-Whale-Balance-Widget
    shorthand 失败改用仓库 git URL。禁止只 add github:... 或 dsh-whale-widget-eac。
 4. 默认启用：若插件管理里是关闭，用官方 pluginManager / togglePluginInPatch 打开。
-5. 核对已装到 node_modules/dsh-whale-widget@0.3.0，设置文案含「小鲸鱼余额挂件」、DeepSeek、Sub2API、「测试连接」。
+5. 核对已装到 node_modules/dsh-whale-widget，设置文案含「小鲸鱼余额挂件」、DeepSeek、Sub2API、「测试连接」。
 6. 报告结果，并请用户完全退出后重启 EAC 桌面端。
 ```
 
