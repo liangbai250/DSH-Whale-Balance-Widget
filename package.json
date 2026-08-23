@@ -1,0 +1,18 @@
+{
+  "name": "dsh-whale-widget-eac",
+  "version": "0.3.0",
+  "description": "DeepSeek Harness EAC balance whale widget with DeepSeek and Sub2API support.",
+  "keywords": ["dsh", "deepseek-harness", "eac", "balance", "sub2api", "widget"],
+  "type": "module",
+  "main": "lib/index.js",
+  "files": ["lib", "client.js", "assets", "cordis.patch.yml", "README.md", "LICENSE"],
+  "exports": { ".": "./lib/index.js", "./client": "./client.js", "./package.json": "./package.json" },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "inject": ["@deepseek-ai/dsh-client-runtime", "@deepseek-ai/dsh-client-ui-settings"],
+      "platform": "web"
+    }
+  },
+  "license": "MIT"
+}
