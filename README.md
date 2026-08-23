@@ -87,20 +87,19 @@ dsh plugin --profile web add link:"<仓库目录>"
 ### 给 AI Agent 的安装提示词
 
 ```text
-请在当前 DeepSeek Harness EAC 桌面客户端中安装插件：
+请在当前 DeepSeek Harness EAC 覆盖安装并默认启用：
 https://github.com/liangbai250/DSH-Whale-Balance-Widget
 
-这是 EAC 桌面端插件，不是独立 Web 应用，不要启动新服务器。
+这是 EAC 桌面插件，不是独立 Web 应用。禁止启动新服务器、手改 cordis.patch.yml、读取或回显密钥。改配置前先做 undo 快照。装完不要自行重启，只提示用户重启 EAC 桌面端。
 
-请执行：
-1. 使用 dsh plugin --profile web add github:liangbai250/DSH-Whale-Balance-Widget 安装。
-2. 如果 GitHub shorthand 不支持，改用仓库 URL 安装。
-3. 安装前检查 package.json、cordis.patch.yml、client.js、lib/index.js、assets 和依赖。
-4. 安装完成后提示我重启 EAC 桌面端。
-5. 在插件设置中确认“小鲸鱼余额挂件”、DeepSeek、Sub2API 和“测试连接”出现。
-6. 不要启动替代服务器，不要手工修改 EAC profile patch。
-7. 不要读取、回显或保存用户的 API 密钥、Cookie、密码、session 或本地配置。
-8. 配置变更前创建快照，并报告安装结果和重启要求。
+1. 体检 package.json、cordis.patch.yml、client.js、lib/index.js、assets。包名是 dsh-whale-widget-eac，挂载 id 仍是 dsh-whale-widget。
+2. 按当前 EAC 进程的 --profile 安装（默认 web-desktop，不要默认装 web）。
+3. 覆盖安装必须带旧包名别名：
+   dsh plugin --profile <实际profile> add dsh-whale-widget@github:liangbai250/DSH-Whale-Balance-Widget
+   shorthand 失败改用仓库 git URL。禁止只 add github:... 或 dsh-whale-widget-eac。
+4. 默认启用：若插件管理里是关闭，用官方 pluginManager / togglePluginInPatch 打开。
+5. 核对已装到 node_modules/dsh-whale-widget@0.3.0，设置文案含「小鲸鱼余额挂件」、DeepSeek、Sub2API、「测试连接」。
+6. 报告结果，并请用户完全退出后重启 EAC 桌面端。
 ```
 
 ### 卸载
