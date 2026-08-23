@@ -4,10 +4,10 @@
 # 这是插件的"挂载声明"。DSH 启动时按 bundle 层栈叠加各插件 patch，
 # 本文件会把鲸鱼余额挂件插入 Web profile 的配置树。
 #
-# 安装方式（不再需要手工复制/手工改 profile patch）：
-#   dsh plugin --profile web add dsh-whale-widget
+# 安装方式（挂到 dsh-whale-widget 槽位，安装后默认启用，不要手改 profile patch）：
+#   dsh plugin --profile web-desktop add dsh-whale-widget@github:liangbai250/DSH-Whale-Balance-Widget
 # 或本地开发安装：
-#   dsh plugin --profile web add link:<本目录绝对路径>
+#   dsh plugin --profile web-desktop add dsh-whale-widget@link:<本目录绝对路径>
 # ============================================================================
 
 - insert:

@@ -9,6 +9,7 @@
 > 本项目保留原项目的小鲸鱼挂件体验，重点适配 DeepSeek Harness EAC 桌面客户端的插件机制，并增加 Sub2API 余额支持。
 
 ![DSH 小鲸鱼余额挂件](assets/DSH2.png)
+![DSH 小鲸鱼余额挂件](assets/DSH3.png)
 
 DeepSeek Harness EAC 桌面端右下角的常驻余额挂件：小鲸鱼气泡图、DeepSeek 或 Sub2API 余额、今日已用和每轮对话消耗统计。插件由 EAC 桌面端加载，不需要单独启动 Web 服务器。
 
@@ -54,35 +55,37 @@ DSH-Whale-Balance-Widget/
 
 ### 方式 A：GitHub 安装（推荐）
 
-在 EAC 使用的 PowerShell 中执行：
+EAC 默认跑 `web-desktop`。安装时用 `dsh-whale-widget@...` 别名，才能挂到 `dsh-whale-widget` 槽位；装完默认启用。
 
 ```powershell
-dsh plugin --profile web add github:liangbai250/DSH-Whale-Balance-Widget
+dsh plugin --profile web-desktop add dsh-whale-widget@github:liangbai250/DSH-Whale-Balance-Widget
 ```
 
-如果当前 EAC 版本不支持 GitHub shorthand，可以使用：
+如果 GitHub shorthand 失败，改用仓库 URL：
 
 ```powershell
-dsh plugin --profile web add https://github.com/liangbai250/DSH-Whale-Balance-Widget.git
+dsh plugin --profile web-desktop add dsh-whale-widget@https://github.com/liangbai250/DSH-Whale-Balance-Widget.git
 ```
 
-安装完成后重启 EAC 的 Web 服务；如果提示完整重启，则重启 EAC 桌面端。
+仅当 EAC 设置了共享 web profile（`shareWebProfile = true`）时，才改用 `--profile web`。
+
+安装完成后请重启 EAC 桌面端，使插件重新加载。
 
 ### 方式 B：本地开发安装
 
 在仓库根目录，也就是 `package.json` 所在目录执行：
 
 ```powershell
-dsh plugin --profile web add link:.
+dsh plugin --profile web-desktop add dsh-whale-widget@link:.
 ```
 
 也可以使用自己的源码目录：
 
 ```powershell
-dsh plugin --profile web add link:"<仓库目录>"
+dsh plugin --profile web-desktop add dsh-whale-widget@link:"<仓库目录>"
 ```
 
-修改源码后重启 EAC 的 Web 服务，使插件重新加载。
+修改源码后请重启 EAC 桌面端，使插件重新加载。
 
 ### 给 AI Agent 的安装提示词
 
@@ -98,14 +101,14 @@ https://github.com/liangbai250/DSH-Whale-Balance-Widget
    dsh plugin --profile <实际profile> add dsh-whale-widget@github:liangbai250/DSH-Whale-Balance-Widget
    shorthand 失败改用仓库 git URL。禁止只 add github:... 或 dsh-whale-widget-eac。
 4. 默认启用：若插件管理里是关闭，用官方 pluginManager / togglePluginInPatch 打开。
-5. 核对已装到 node_modules/dsh-whale-widget，设置文案含「小鲸鱼余额挂件」、DeepSeek、Sub2API、「测试连接」。
+5. 核对 node_modules/dsh-whale-widget/package.json 和设置文案，确认出现「小鲸鱼余额挂件」、DeepSeek、Sub2API、「测试连接」。
 6. 报告结果，并请用户完全退出后重启 EAC 桌面端。
 ```
 
 ### 卸载
 
 ```powershell
-dsh plugin --profile web remove dsh-whale-widget-eac
+dsh plugin --profile web-desktop remove dsh-whale-widget
 ```
 
 ## EAC 适配说明
@@ -189,11 +192,11 @@ DeepSeek 的上一轮消耗使用 DSH 会话 usage 与 DeepSeek 价格规则计�
 
 ### 挂件没有出现
 
-确认 `dsh plugin` 安装成功，重启 EAC Web 服务；如果仍未出现，检查 EAC 日志和插件挂载配置。
+确认 `dsh plugin` 已装到当前 EAC 实际 profile（默认 `web-desktop`），完全退出并重启 EAC 桌面端；如果仍未出现，检查插件管理是否关闭、以及安装的是 `dsh-whale-widget` 槽位而不是孤立的 `dsh-whale-widget-eac`。
 
 ### 设置服务不可用
 
-重启 EAC Web 服务。如果仍然不可用，检查插件入口、`cordis.patch.yml` 和当前插件版本。
+完全退出并重启 EAC 桌面端。如果仍然不可用，检查插件入口、当前 profile 的插件版本，以及插件管理中是否已启用。
 
 ### DeepSeek 测试失败
 
@@ -209,7 +212,7 @@ DeepSeek 的上一轮消耗使用 DSH 会话 usage 与 DeepSeek 价格规则计�
 
 ## 开发与维护
 
-这是一个 EAC bundle 插件包。修改 `lib/index.js`、`client.js` 或资源后，使用本地 `link:.` 安装，并重启 EAC Web 服务重新加载。
+这是一个 EAC bundle 插件包。修改 `lib/index.js`、`client.js` 或资源后，使用本地 `dsh-whale-widget@link:.` 安装到当前 profile，并完全退出后重启 EAC 桌面端重新加载。
 
 ## 上游项目与适配参考
 
