@@ -40,9 +40,7 @@ window.__ModuleLoader__.load({
       { key: 'apiKey', label: 'DEEPSEEK_API_KEY（DeepSeek API 密钥）', type: 'password', hint: 'DeepSeek 模式用于读取账户余额。留空则使用 DSH 全局凭据；密钥不会回显。' },
       { key: 'sub2ApiBaseUrl', label: 'Sub2API 中转网址', type: 'text', hint: '填写 Sub2API 站点地址；也可填写带 /v1 的地址，系统会自动规范化。' },
       { key: 'sub2ApiKey', label: 'Sub2API API 密钥', type: 'password', hint: '请先在 Sub2API 面板创建 API 密钥并复制到此处。创建 API 密钥后复制到此输入框，插件会使用该密钥请求 /v1/usage。' },
-      { key: 'platformToken', label: 'DEEPSEEK_PLATFORM_TOKEN（可选）', type: 'password', hint: '仅 DeepSeek 实时用量模式需要。' },
       { key: 'enabled', label: '启用小鲸鱼余额挂件', type: 'checkbox' },
-      { key: 'usageMode', label: '今日用量模式', type: 'select', options: [['ledger', '小鲸鱼记账（推荐）'], ['token', '实时令牌']] },
       { key: 'scale', label: '挂件默认大小', type: 'number', hint: '范围 0.6 到 2.5；保存后刷新页面生效。' },
     ]
 
@@ -50,9 +48,8 @@ window.__ModuleLoader__.load({
       if (draft[field.key] !== undefined) return draft[field.key]
       const value = snapshot.value || {}
       if (field.type === 'checkbox') return value[field.key] !== false
-      if (field.key === 'usageMode') return value[field.key] === 'token' ? 'token' : 'ledger'
       if (field.key === 'scale') return String(typeof value[field.key] === 'number' ? value[field.key] : 1.5)
-      if (field.type === 'password') return value[field.key] ? '••••••••' : ''
+      if (field.type === 'password') return ''
       return String(value[field.key] || '')
     }
 
@@ -74,19 +71,21 @@ window.__ModuleLoader__.load({
       if (snapshot.status === 'unavailable') return React.createElement('div', { className: 'dsh-whale-settings error' }, '设置服务不可用，请重启 DSH Web 后重试。')
       if (snapshot.status !== 'ready' || snapshot.value === undefined) return React.createElement('div', { className: 'dsh-whale-settings status' }, '加载中…')
 
+      const normalizeProvider = (value) => (value === 'sub2api' || value === 'new-api' || value === 'new-api-token' || value === 'new-api-login') ? 'sub2api' : 'deepseek'
       const setField = (key, value) => { setDraft((old) => ({ ...old, [key]: value })); setNotice(''); setError('') }
       const save = async () => {
         setBusy(true); setNotice(''); setError('')
         try {
-          const selected = draft.provider !== undefined ? draft.provider : ((snapshot.value.provider === 'new-api' || snapshot.value.provider === 'new-api-token' || snapshot.value.provider === 'new-api-login') ? 'sub2api' : (snapshot.value.provider || 'deepseek'))
-          const fieldsToSave = fields.filter((f) => ['apiKey', 'platformToken', 'sub2ApiBaseUrl', 'sub2ApiKey', 'enabled', 'usageMode', 'scale'].includes(f.key))
+          const selected = normalizeProvider(draft.provider !== undefined ? draft.provider : snapshot.value.provider)
+          const fieldsToSave = fields.filter((f) => ['apiKey', 'sub2ApiBaseUrl', 'sub2ApiKey', 'enabled', 'scale'].includes(f.key))
           await scope.set('provider', selected)
           for (const f of fieldsToSave) {
             const current = snapshot.value[f.key]
             const next = valueOf(snapshot, draft, f)
             if (f.type === 'password') {
-              if (!next || next === '••••••••') continue
-              await scope.set(f.key, String(next).trim())
+              const typed = String(draft[f.key] || '').trim()
+              if (!typed || typed === '••••••••') continue
+              await scope.set(f.key, typed)
             } else if (f.type === 'checkbox') {
               if (Boolean(next) !== Boolean(current)) await (next ? scope.set(f.key, true) : scope.unset(f.key))
             } else if (f.key === 'scale') {
@@ -96,7 +95,11 @@ window.__ModuleLoader__.load({
               await scope.set(f.key, String(next))
             }
           }
-          setDraft({ provider: selected }); setNotice('已保存并切换。'); await scope.load()
+          await scope.set('provider', selected)
+          setDraft((old) => ({ ...old, provider: selected }))
+          setSnapshot((old) => ({ ...old, value: { ...(old.value || {}), provider: selected } }))
+          setNotice('已保存并切换。')
+          try { window.dispatchEvent(new CustomEvent('dsh-whale-settings-changed', { detail: { provider: selected } })) } catch (e) {}
         } catch (e) { setError('保存失败：' + String((e && e.message) || e)) }
         finally { setBusy(false) }
       }
@@ -110,15 +113,20 @@ window.__ModuleLoader__.load({
         setBusy(true); setNotice(''); setError('')
         try {
           const value = (key) => valueOf(snapshot, draft, fields.find((f) => f.key === key) || { key })
+          const secret = (key) => {
+            const typed = String(draft[key] || '').trim()
+            if (typed && typed !== '••••••••') return typed
+            return ''
+          }
           const response = await fetch('/dsh-whale/test.json', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(selectedProvider === 'deepseek'
-              ? { provider: 'deepseek', apiKey: value('apiKey') }
-              : { provider: 'sub2api', baseUrl: value('sub2ApiBaseUrl'), token: value('sub2ApiKey') }),
+              ? { provider: 'deepseek', apiKey: secret('apiKey') }
+              : { provider: 'sub2api', baseUrl: value('sub2ApiBaseUrl'), token: secret('sub2ApiKey') }),
           })
           const result = await response.json()
           if (!result.ok) throw new Error(result.error || '测试连接失败')
-          setNotice('连接成功，当前余额：' + String(result.totalBalance) + ' ' + String(result.currency || 'USD') + '。未保存设置。')
+          setNotice((secret(selectedProvider === 'deepseek' ? 'apiKey' : 'sub2ApiKey') ? '连接成功，当前余额：¥' : '已使用已保存密钥测试成功，当前余额：¥') + String(result.totalBalance) + '。未保存设置。')
         } catch (e) { setError(String((e && e.message) || e)) }
         finally { setBusy(false) }
       }
@@ -132,13 +140,13 @@ window.__ModuleLoader__.load({
           React.createElement('span', { className: 'label' }, f.label),
           f.type === 'select'
             ? React.createElement('select', { value: v, onChange: (e) => setField(f.key, e.target.value) }, f.options.map((o) => React.createElement('option', { key: o[0], value: o[0] }, o[1])))
-            : React.createElement('input', { type: f.type, min: f.type === 'number' ? 0.6 : undefined, max: f.type === 'number' ? 2.5 : undefined, step: f.type === 'number' ? 0.1 : undefined, value: v, placeholder: f.type === 'password' ? '留空保持当前密钥' : '', onChange: (e) => setField(f.key, e.target.value) }),
+            : React.createElement('input', { type: f.type, min: f.type === 'number' ? 0.6 : undefined, max: f.type === 'number' ? 2.5 : undefined, step: f.type === 'number' ? 0.1 : undefined, value: v, autoComplete: f.type === 'password' ? 'off' : undefined, placeholder: f.type === 'password' ? (snapshot.value[f.key] ? '已保存，留空保持当前密钥' : '请输入完整密钥') : '', onChange: (e) => setField(f.key, e.target.value) }),
           f.hint ? React.createElement('span', { className: 'hint' }, f.hint) : null)
       }
 
-      const selectedProvider = draft.provider !== undefined ? draft.provider : ((snapshot.value.provider === 'new-api' || snapshot.value.provider === 'new-api-token' || snapshot.value.provider === 'new-api-login') ? 'sub2api' : (snapshot.value.provider || 'deepseek'))
+      const selectedProvider = normalizeProvider(draft.provider !== undefined ? draft.provider : snapshot.value.provider)
       const visibleFields = fields.filter((f) => {
-        if (f.key === 'apiKey' || f.key === 'platformToken') return selectedProvider === 'deepseek'
+        if (f.key === 'apiKey') return selectedProvider === 'deepseek'
         if (f.key === 'sub2ApiBaseUrl' || f.key === 'sub2ApiKey') return selectedProvider === 'sub2api'
         return true
       })
@@ -147,12 +155,12 @@ window.__ModuleLoader__.load({
 
       return React.createElement('div', { className: 'dsh-whale-settings' },
         React.createElement('div', { className: 'hint' }, selectedProvider === 'sub2api'
-          ? '请先创建 Sub2API API 密钥并复制到输入框；插件使用该密钥请求 /v1/usage，读取 remaining/balance。'
+          ? '请先创建 Sub2API API 密钥并复制到输入框；插件使用该密钥请求 /v1/usage，今日已用将显示为小鲸鱼记账。'
           : 'DeepSeek 模式通过 /user/balance 读取账户余额；DEEPSEEK_API_KEY 是必要凭据。'),
         primaryFields.map(renderField),
-        React.createElement('details', null,
-          React.createElement('summary', null, '用量与显示设置'),
-          React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: 12, marginTop: 10 } }, advancedFields.map(renderField))),
+        advancedFields.length ? React.createElement('details', null,
+          React.createElement('summary', null, '显示设置'),
+          React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: 12, marginTop: 10 } }, advancedFields.map(renderField))) : null,
         React.createElement('div', { className: 'actions' },
           React.createElement('button', { className: 'primary', disabled: busy, onClick: testConnection }, busy ? '测试中…' : '测试连接'),
           React.createElement('button', { className: 'primary', disabled: busy || !snapshot.writable, onClick: save }, busy ? '保存中…' : '保存'),
