@@ -129,10 +129,10 @@ dsh plugin --profile web remove dsh-whale-widget-eac
 
 ### DeepSeek
 
-选择 `DeepSeek`，填写 `DEEPSEEK_API_KEY`。
+选择 `DeepSeek`，填写 `DEEPSEEK_API_KEY`。余额接口：
 
-```text
-sk-****************
+```http
+GET https://api.deepseek.com/user/balance
 ```
 
 点击“测试连接”验证当前输入的密钥，测试不会保存配置。
@@ -146,10 +146,10 @@ Sub2API 中转网址
 Sub2API API 密钥
 ```
 
-先在 Sub2API 面板创建 API 密钥，再复制到输入框。
+先在 Sub2API 面板创建 API 密钥，再复制到输入框。余额接口：
 
-```text
-sk-****************
+```http
+GET <中转网址>/v1/usage
 ```
 
 读取返回的 `remaining`，没有时读取 `balance`。点击“测试连接”验证当前输入，测试不会保存配置。
