@@ -87,14 +87,14 @@ dsh plugin --profile web add link:"<仓库目录>"
 ### 给 AI Agent 的安装提示词
 
 ```text
-请在当前 DeepSeek Harness EAC 覆盖安装并默认启用：
+请在当前 DeepSeek Harness EAC 安装并默认启用：
 https://github.com/liangbai250/DSH-Whale-Balance-Widget
 
 这是 EAC 桌面插件，不是独立 Web 应用。禁止启动新服务器、手改 cordis.patch.yml、读取或回显密钥。改配置前先做 undo 快照。装完不要自行重启，只提示用户重启 EAC 桌面端。
 
-1. 体检 package.json、cordis.patch.yml、client.js、lib/index.js、assets。包名是 dsh-whale-widget-eac，挂载 id 仍是 dsh-whale-widget。
+1. 体检 package.json、cordis.patch.yml、client.js、lib/index.js、assets。仓库包名是 dsh-whale-widget-eac，挂载 id 是 dsh-whale-widget。
 2. 按当前 EAC 进程的 --profile 安装（默认 web-desktop，不要默认装 web）。
-3. 覆盖安装必须带旧包名别名：
+3. 安装命令必须带挂载名别名：
    dsh plugin --profile <实际profile> add dsh-whale-widget@github:liangbai250/DSH-Whale-Balance-Widget
    shorthand 失败改用仓库 git URL。禁止只 add github:... 或 dsh-whale-widget-eac。
 4. 默认启用：若插件管理里是关闭，用官方 pluginManager / togglePluginInPatch 打开。
