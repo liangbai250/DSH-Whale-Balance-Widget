@@ -9,7 +9,6 @@
 > 本项目保留原项目的小鲸鱼挂件体验，重点适配 DeepSeek Harness EAC 桌面客户端的插件机制，并增加 Sub2API 余额支持。
 
 ![DSH 小鲸鱼余额挂件](assets/DSH2.png)
-![DSH 小鲸鱼余额挂件](assets/DSH3.png)
 
 DeepSeek Harness EAC 桌面端右下角的常驻余额挂件：小鲸鱼气泡图、DeepSeek 或 Sub2API 余额、今日已用和每轮对话消耗统计。插件由 EAC 桌面端加载，不需要单独启动 Web 服务器。
 
